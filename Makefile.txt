@@ -4,7 +4,7 @@
 
 NAME		= my_program
 CC			= cc
-INCLUDE		= -I./include
+INCLUDE		= -I./includes
 CFLAGS		= -Wall -Wextra -Werror -Wconversion -Wshadow -Wpedantic -Wstrict-prototypes -g3 -fno-omit-frame-pointer -D_FORTIFY_SOURCE=2
 FSANITIZE	= -fsanitize=leak,address,undefined,integer,bounds,pointer-compare,pointer-subtract,float-divide-by-zero
 
