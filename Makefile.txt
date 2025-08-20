@@ -1,0 +1,39 @@
+# cc $(CFLAGS) $(FSANITIZE) $(INCLUDE) -S main.c -o main.s
+# cc $(CFLAGS) $(FSANITIZE) $(INCLUDE) -c main.c -o main.o
+# cc $(CFLAGS) $(FSANITIZE) $(INCLUDE) main.o -o my_program && ./my_program
+
+NAME		= my_program
+CC			= cc
+INCLUDE		= -I./include
+CFLAGS		= -Wall -Wextra -Werror -Wconversion -Wshadow -Wpedantic -Wstrict-prototypes -g3 -fno-omit-frame-pointer -D_FORTIFY_SOURCE=2
+FSANITIZE	= -fsanitize=leak,address,undefined,integer,bounds,pointer-compare,pointer-subtract,float-divide-by-zero
+
+FILES		=	main.c \
+
+SOURCES		= $(foreach f, $(FILES), sources/$(f))
+OBJECTS		= $(foreach f, $(FILES), objects/$(f:.c=.o))
+ASSEMBLY	= $(foreach f, $(FILES), assembly/$(f:.c=.s))
+
+all: $(NAME) $(ASSEMBLY)
+
+$(NAME): $(OBJECTS)
+	$(CC) $(CFLAGS) $(FSANITIZE) $(INCLUDE) $^ -o $@
+
+objects/%.o: sources/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(FSANITIZE) $(INCLUDE) -c $< -o $@
+
+assembly/%.s: sources/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(FSANITIZE) $(INCLUDE) -S $< -o $@
+
+clean:
+	rm -rf ./assembly/*.s
+	rm -rf ./objects/*.o
+
+fclean: clean
+	rm -rf $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re
